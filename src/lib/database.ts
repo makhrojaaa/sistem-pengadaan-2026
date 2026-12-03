@@ -348,6 +348,53 @@ export async function unarchivePengadaan(id: string, currentUserEmail: string): 
   return false;
 }
 
+export async function deletePengadaan(id: string, currentUserEmail: string): Promise<boolean> {
+  let deletedOnServer = false;
+
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { data: dokumenList } = await supabase
+        .from('dokumen_pengadaan')
+        .select('file_path')
+        .eq('pengadaan_id', id);
+
+      const paths = (dokumenList || [])
+        .map((d) => d.file_path)
+        .filter((p): p is string => Boolean(p));
+
+      if (paths.length > 0) {
+        const { error: storageError } = await supabase.storage
+          .from('dokumen-pengadaan')
+          .remove(paths);
+        if (storageError) {
+          console.warn('Sebagian file dokumen gagal dihapus dari storage:', storageError);
+        }
+      }
+
+      await supabase.from('dokumen_pengadaan').delete().eq('pengadaan_id', id);
+
+      const { error } = await supabase.from('pengadaan').delete().eq('id', id);
+      if (!error) {
+        deletedOnServer = true;
+      } else {
+        console.warn('Supabase delete pengadaan failed, falling back to local:', error);
+      }
+    } catch (e) {
+      console.warn('Supabase delete pengadaan fallback:', e);
+    }
+  }
+
+  const list = getLocalPengadaan().filter((p) => p.id !== id);
+  saveLocalPengadaan(list);
+  saveLocalDokumen(getLocalDokumen().filter((d) => d.pengadaan_id !== id));
+
+  if (deletedOnServer) {
+    console.info(`Pengadaan ${id} dihapus permanen oleh ${currentUserEmail}`);
+    return true;
+  }
+  return !isSupabaseConfigured;
+}
+
 // ==========================================
 // DOKUMEN OPERATIONS (FLEXIBLE PER PENGADAAN)
 // ==========================================

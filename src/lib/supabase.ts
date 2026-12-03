@@ -103,6 +103,13 @@ CREATE POLICY "Authenticated users can update pengadaan"
     USING (true)
     WITH CHECK (true);
 
+-- Hapus permanen data pengadaan (dipakai fitur "Hapus" pada Daftar Pengadaan)
+DROP POLICY IF EXISTS "Authenticated users can delete pengadaan" ON public.pengadaan;
+CREATE POLICY "Authenticated users can delete pengadaan"
+    ON public.pengadaan FOR DELETE
+    TO authenticated
+    USING (true);
+
 CREATE POLICY "Authenticated users can select dokumen"
     ON public.dokumen_pengadaan FOR SELECT
     TO authenticated

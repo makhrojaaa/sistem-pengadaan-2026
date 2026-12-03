@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Pengadaan, FilterPengadaan, JenisPengadaan, MetodePengadaan, StatusPengadaan } from '../../types';
-import { fetchPengadaanList, archivePengadaan, unarchivePengadaan } from '../../lib/database';
+import { fetchPengadaanList, archivePengadaan, unarchivePengadaan, deletePengadaan } from '../../lib/database';
 import { formatRupiah, formatTanggalIndo, NAMA_BULAN } from '../../lib/formatters';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -21,6 +21,7 @@ import {
   List,
   RotateCcw,
   ArchiveRestore,
+  Trash2,
 } from 'lucide-react';
 
 interface DaftarPengadaanProps {
@@ -115,6 +116,21 @@ export const DaftarPengadaan: React.FC<DaftarPengadaanProps> = ({
       await unarchivePengadaan(id, user.email);
       loadData();
     }
+  };
+
+  const handleDelete = async (id: string, nomor: string, nama: string) => {
+    const confirm = window.confirm(
+      `HAPUS PERMANEN pengadaan nomor "${nomor}"?\n\n${nama}\n\n` +
+        `Seluruh dokumen SPJ yang tersimpan ikut terhapus dan data tidak dapat dikembalikan. ` +
+        `Gunakan tombol "Arsipkan" bila data masih ingin disimpan.`
+    );
+    if (!confirm || !user) return;
+
+    const berhasil = await deletePengadaan(id, user.email);
+    if (!berhasil) {
+      window.alert('Data gagal dihapus. Periksa koneksi internet dan izin akses database, lalu coba lagi.');
+    }
+    loadData();
   };
 
   // Pagination calculations
@@ -459,15 +475,25 @@ export const DaftarPengadaan: React.FC<DaftarPengadaanProps> = ({
                     <span>Buka Detail & SPJ</span>
                   </button>
                   {activeTab === 'archived' ? (
-                    <button
-                      type="button"
-                      onClick={() => handleUnarchive(item.id, item.nomor_pengadaan)}
-                      className="py-2 px-2 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 flex items-center justify-center gap-1 cursor-pointer text-xs font-semibold"
-                      title="Pulihkan Pengadaan Kembali ke Aktif"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Pulihkan</span>
-                    </button>
+                    <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleUnarchive(item.id, item.nomor_pengadaan)}
+                        className="flex-1 py-2 px-2 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 flex items-center justify-center gap-1 cursor-pointer text-xs font-semibold"
+                        title="Pulihkan Pengadaan Kembali ke Aktif"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Pulihkan</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(item.id, item.nomor_pengadaan, item.nama_pengadaan)}
+                        className="py-2 px-2 rounded-lg border border-slate-300 text-slate-500 hover:bg-red-50 hover:border-red-300 hover:text-red-600 flex items-center justify-center cursor-pointer"
+                        title="Hapus Permanen"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   ) : (
                     <div className="flex gap-1.5">
                       <button
@@ -481,10 +507,18 @@ export const DaftarPengadaan: React.FC<DaftarPengadaanProps> = ({
                       <button
                         type="button"
                         onClick={() => handleArchive(item.id, item.nomor_pengadaan)}
-                        className="flex-1 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-red-50 hover:border-red-300 hover:text-red-600 flex items-center justify-center cursor-pointer"
+                        className="flex-1 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-600 flex items-center justify-center cursor-pointer"
                         title="Arsipkan Pengadaan"
                       >
-                        <Archive className="w-3.5 h-3.5 text-red-500" />
+                        <Archive className="w-3.5 h-3.5 text-amber-600" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(item.id, item.nomor_pengadaan, item.nama_pengadaan)}
+                        className="flex-1 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-red-50 hover:border-red-300 hover:text-red-600 flex items-center justify-center cursor-pointer"
+                        title="Hapus Permanen"
+                      >
+                        <Trash2 className="w-3.5 h-3.5 text-red-600" />
                       </button>
                     </div>
                   )}
@@ -624,15 +658,25 @@ export const DaftarPengadaan: React.FC<DaftarPengadaanProps> = ({
                           </button>
 
                           {activeTab === 'archived' ? (
-                            <button
-                              type="button"
-                              onClick={() => handleUnarchive(item.id, item.nomor_pengadaan)}
-                              title="Pulihkan Pengadaan Kembali ke Aktif"
-                              className="px-2.5 py-1 rounded border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-[11px] flex items-center gap-1 transition-colors cursor-pointer"
-                            >
-                              <RotateCcw className="w-3 h-3" />
-                              <span>Pulihkan</span>
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleUnarchive(item.id, item.nomor_pengadaan)}
+                                title="Pulihkan Pengadaan Kembali ke Aktif"
+                                className="px-2.5 py-1 rounded border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-[11px] flex items-center gap-1 transition-colors cursor-pointer"
+                              >
+                                <RotateCcw className="w-3 h-3" />
+                                <span>Pulihkan</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(item.id, item.nomor_pengadaan, item.nama_pengadaan)}
+                                title="Hapus Permanen"
+                                className="p-1.5 rounded text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </>
                           ) : (
                             <>
                               <button
@@ -647,9 +691,17 @@ export const DaftarPengadaan: React.FC<DaftarPengadaanProps> = ({
                                 type="button"
                                 onClick={() => handleArchive(item.id, item.nomor_pengadaan)}
                                 title="Arsipkan Pengadaan Ini"
-                                className="p-1.5 rounded text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                className="p-1.5 rounded text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition-colors cursor-pointer"
                               >
                                 <Archive className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(item.id, item.nomor_pengadaan, item.nama_pengadaan)}
+                                title="Hapus Permanen"
+                                className="p-1.5 rounded text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
                               </button>
                             </>
                           )}
