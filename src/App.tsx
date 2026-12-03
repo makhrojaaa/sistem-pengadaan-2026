@@ -85,7 +85,7 @@ function MainApp() {
         />
 
         {/* Content Viewport (Fluid & Optimized for Mobile Android, Tablet & Full-Screen Desktops) */}
-        <main className="flex-1 p-3 sm:p-6 lg:p-8 pb-20 md:pb-8 w-full transition-all">
+        <main className="flex-1 min-w-0 p-3 sm:p-6 lg:p-8 pb-20 md:pb-8 transition-all">
           {currentView === 'dashboard' && (
             <DashboardOverview
               key={reloadTrigger}

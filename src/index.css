@@ -1,5 +1,34 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: 'Public Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-serif: 'Merriweather', Georgia, 'Times New Roman', serif;
+}
+
+@layer base {
+  body {
+    font-feature-settings: 'kern' 1, 'liga' 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid #005c9e;
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: #bfdbfe;
+    color: #082f49;
+  }
+}
+
+/* Angka rupiah & tanggal rata rapi di kolom tabel */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
 /* ==========================================================================
    OFFICIAL GOVERNMENT DOCUMENT PRINT STYLES (TATA NASKAH DINAS PEMERINTAH RI)
    ========================================================================== */

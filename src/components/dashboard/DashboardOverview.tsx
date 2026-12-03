@@ -36,6 +36,10 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   const [loading, setLoading] = useState(true);
   const [chartMode, setChartMode] = useState<'nilai' | 'volume'>('nilai');
 
+  // Bulan berjalan — samakan aturannya dengan calculateDashboardStats()
+  const bulanAktifIndex = new Date().getFullYear() === 2026 ? new Date().getMonth() + 1 : 9;
+  const namaBulanAktif = NAMA_BULAN[bulanAktifIndex - 1] || 'September';
+
   const loadData = async () => {
     setLoading(true);
     try {
@@ -136,7 +140,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             </div>
           </div>
           <div className="mt-3">
-            <div className="text-2xl font-bold text-slate-900 tracking-tight">
+            <div className="text-2xl font-bold text-slate-900 tracking-tight tnum">
               {formatRupiah(stats.totalNilai)}
             </div>
             <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
@@ -156,7 +160,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             </div>
           </div>
           <div className="mt-3">
-            <div className="text-2xl font-bold text-slate-900 tracking-tight">
+            <div className="text-2xl font-bold text-slate-900 tracking-tight tnum">
               {stats.totalPengadaan} Paket
             </div>
             <p className="text-xs text-slate-500 mt-1">
@@ -169,14 +173,14 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Pengadaan Bulan Ini (Sept)
+              Pengadaan Bulan Ini ({namaBulanAktif})
             </span>
             <div className="w-9 h-9 rounded-lg bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600">
               <Calendar className="w-5 h-5" />
             </div>
           </div>
           <div className="mt-3">
-            <div className="text-2xl font-bold text-slate-900 tracking-tight">
+            <div className="text-2xl font-bold text-slate-900 tracking-tight tnum">
               {stats.pengadaanBulanIni} Paket
             </div>
             <p className="text-xs text-indigo-700 font-medium mt-1">
@@ -189,14 +193,14 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Dokumen Terarsip
+              Dokumen Tersimpan
             </span>
             <div className="w-9 h-9 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
               <FileCheck className="w-5 h-5" />
             </div>
           </div>
           <div className="mt-3">
-            <div className="text-2xl font-bold text-slate-900 tracking-tight">
+            <div className="text-2xl font-bold text-slate-900 tracking-tight tnum">
               {stats.totalDokumen} Dokumen
             </div>
             <p className="text-xs text-amber-700 font-medium mt-1">
@@ -207,7 +211,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
       </div>
 
       {/* Monthly Chart (Januari - Desember 2026) */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm overflow-hidden">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -223,7 +227,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             <button
               type="button"
               onClick={() => setChartMode('nilai')}
-              className={`px-3 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer ${
                 chartMode === 'nilai'
                   ? 'bg-white text-blue-700 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -234,7 +238,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             <button
               type="button"
               onClick={() => setChartMode('volume')}
-              className={`px-3 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer ${
                 chartMode === 'volume'
                   ? 'bg-white text-blue-700 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -247,26 +251,26 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
         {/* 12-Month Bar Chart */}
         <div className="mt-6">
-          <div className="grid grid-cols-12 gap-1.5 sm:gap-3 items-end h-64 pt-6 px-1 sm:px-4 bg-slate-50/70 rounded-xl border border-slate-100">
+          <div className="grid grid-cols-12 gap-1.5 sm:gap-3 h-64 pt-16 px-1 sm:px-4 bg-slate-50/70 rounded-xl border border-slate-100">
             {stats.bulananValues.map((item) => {
               const heightPercent =
                 chartMode === 'nilai'
                   ? (item.totalNilai / maxMonthlyNilai) * 100
                   : (item.jumlahPengadaan / maxMonthlyVolume) * 100;
 
-              const isCurrentMonth = item.bulanIndex === 9; // September 2026
+              const isCurrentMonth = item.bulanIndex === bulanAktifIndex;
 
               return (
-                <div key={item.bulanIndex} className="flex flex-col items-center h-full justify-end group relative">
+                <div key={item.bulanIndex} className="flex min-w-0 flex-col items-center h-full justify-end group relative">
                   {/* Tooltip on Hover */}
-                  <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-full mb-2 z-20 pointer-events-none bg-slate-900 text-white text-[11px] rounded-lg p-2 shadow-xl whitespace-nowrap border border-slate-700">
+                  <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-full mb-1 left-1/2 -translate-x-1/2 z-20 pointer-events-none bg-slate-900 text-white text-[11px] leading-snug rounded-lg px-2 py-1.5 shadow-xl w-36 text-center border border-slate-700">
                     <p className="font-semibold">{item.namaBulan} 2026</p>
                     <p className="text-emerald-300">Nilai: {formatRupiah(item.totalNilai)}</p>
                     <p className="text-slate-300">Volume: {item.jumlahPengadaan} pengadaan</p>
                   </div>
 
                   {/* Bar Value Indicator */}
-                  <span className="text-[10px] font-semibold text-slate-600 mb-1 hidden sm:block">
+                  <span className="text-[11px] font-semibold text-slate-600 mb-1.5 hidden sm:block tnum">
                     {chartMode === 'nilai'
                       ? item.totalNilai > 0
                         ? `${(item.totalNilai / 1000000).toFixed(0)}jt`
@@ -277,7 +281,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                   </span>
 
                   {/* Visual Bar */}
-                  <div className="w-full max-w-[36px] bg-slate-200 rounded-t-md overflow-hidden flex items-end h-48">
+                  <div className="w-full max-w-[38px] bg-slate-200 rounded-t-md overflow-hidden flex items-end flex-1 min-h-0">
                     <div
                       style={{ height: `${Math.max(heightPercent, 3)}%` }}
                       className={`w-full rounded-t-md transition-all duration-500 ${
@@ -291,7 +295,11 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                   </div>
 
                   {/* Month Label */}
-                  <div className="mt-2 text-[10px] sm:text-xs font-medium text-slate-600 truncate w-full text-center">
+                  <div
+                    className={`mt-2 text-[11px] sm:text-xs truncate w-full text-center tnum ${
+                      isCurrentMonth ? 'text-blue-700 font-bold' : 'text-slate-600 font-medium'
+                    }`}
+                  >
                     {item.namaBulan.substring(0, 3)}
                   </div>
                 </div>
@@ -399,7 +407,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           <button
             type="button"
             onClick={onNavigateToPengadaan}
-            className="flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:text-blue-900 px-3 py-2 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 whitespace-nowrap transition-colors cursor-pointer"
           >
             <span>Lihat Semua Pengadaan</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -417,7 +425,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               <div className="flex items-center justify-between text-xs">
                 <span className="font-mono font-bold text-blue-900">{p.nomor_pengadaan}</span>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                     p.status === 'Selesai'
                       ? 'bg-emerald-100 text-emerald-800'
                       : 'bg-amber-100 text-amber-800'

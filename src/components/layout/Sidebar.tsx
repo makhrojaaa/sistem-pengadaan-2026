@@ -91,7 +91,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <span className="text-[11px] font-bold text-sky-400 uppercase tracking-wider">
             Menu PBJ BPS 2026
           </span>
-          <span className="h-1.5 w-1.5 rounded-full bg-[#F58220] animate-pulse" title="Sistem Aktif" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#F58220]" title="Sistem Aktif" />
         </div>
 
         {navItems.map((item) => {
@@ -102,10 +102,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
               id={`nav-${item.id}`}
               type="button"
               onClick={() => handleItemClick(item.id)}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-left cursor-pointer ${
+              aria-current={item.active ? 'page' : undefined}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors text-left cursor-pointer border ${
                 item.active
-                  ? 'bg-[#005C9E] text-white shadow-sm border border-sky-400/40 translate-x-1'
-                  : 'text-slate-300 hover:bg-[#112948] hover:text-white'
+                  ? 'bg-[#005C9E] text-white shadow-sm border-sky-400/40'
+                  : 'text-slate-300 hover:bg-[#112948] hover:text-white border-transparent'
               }`}
             >
               <Icon
@@ -176,7 +177,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           type="button"
           onClick={logout}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-rose-300 bg-rose-950/30 hover:bg-rose-950/50 border border-rose-500/25 transition-colors cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs font-semibold text-rose-300 bg-rose-950/30 hover:bg-rose-950/50 border border-rose-500/25 transition-colors cursor-pointer"
         >
           <LogOut className="w-3.5 h-3.5" />
           <span>Keluar Sistem</span>

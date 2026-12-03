@@ -230,7 +230,7 @@ export const DetailPengadaan: React.FC<DetailPengadaanProps> = ({
         {/* Detailed Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 py-6 border-b border-slate-100">
           <div>
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
+            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
               Jenis Pengadaan
             </span>
             <span className="text-sm font-bold text-slate-800 mt-1 block">
@@ -239,7 +239,7 @@ export const DetailPengadaan: React.FC<DetailPengadaanProps> = ({
           </div>
 
           <div>
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
+            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
               Penyedia / Rekanan
             </span>
             <span className="text-sm font-bold text-slate-800 mt-1 block">
@@ -248,7 +248,7 @@ export const DetailPengadaan: React.FC<DetailPengadaanProps> = ({
           </div>
 
           <div>
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
+            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
               Metode Pemilihan
             </span>
             <span className="text-sm font-bold text-slate-800 mt-1 block">
@@ -257,7 +257,7 @@ export const DetailPengadaan: React.FC<DetailPengadaanProps> = ({
           </div>
 
           <div>
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
+            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
               Kelengkapan Dokumen
             </span>
             <span className="text-sm font-bold text-blue-700 mt-1 block">
